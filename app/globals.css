@@ -465,9 +465,18 @@ html, body { max-width: 100%; overflow-x: clip; }
 .lesson-meta-line { display: flex; flex-wrap: wrap; gap: .5rem 1rem; font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: var(--text-mute); }
 .lesson-introduction { color: var(--text); font-size: 1rem; border-left: 2px solid var(--core); padding-left: 1rem; margin-top: 1.25rem; }
 .enhanced-diagram { width: 100%; min-width: 0; display: block; margin: 1.25rem 0; background: #0B0D11; border: 1px solid var(--border); border-radius: 8px; }
+.lesson-technical-figure { margin: 1.25rem 0; min-width: 0; }
+.lesson-technical-figure .enhanced-diagram { margin: 0; }
+.lesson-technical-figure figcaption { display: grid; grid-template-columns: minmax(8rem, .34fr) 1fr; gap: .75rem; padding: .7rem .1rem 0; color: var(--muted); font-size: .76rem; line-height: 1.55; }
+.lesson-technical-figure figcaption strong { color: var(--foreground); letter-spacing: .055em; text-transform: uppercase; }
 .diagram-kicker { fill: #F0A500; font: 10px 'JetBrains Mono', monospace; letter-spacing: 1px; }
 .diagram-value { fill: #F0F0F0; font: 700 15px 'JetBrains Mono', monospace; text-anchor: middle; }
 .diagram-note { fill: #888899; font: 11px 'JetBrains Mono', monospace; text-anchor: middle; }
+
+@media (max-width: 540px) {
+  .lesson-technical-figure { margin-inline: -.25rem; }
+  .lesson-technical-figure figcaption { grid-template-columns: 1fr; gap: .25rem; padding-inline: .35rem; }
+}
 .diagram-source { fill: rgba(240,165,0,.08); stroke: #F0A500; stroke-width: 2; }
 .diagram-load { fill: #17191e; stroke: #34D399; stroke-width: 2; }
 .diagram-wire { stroke: #00D4FF; stroke-width: 3; fill: none; }

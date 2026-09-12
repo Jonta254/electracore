@@ -130,3 +130,19 @@ test("lesson visuals are technical, labelled, and topic-routed", () => {
   assert.match(enhancedReaderSource, /<QuantityDiagram courseSlug=\{courseSlug\} lessonId=\{lessonId\}/);
   assert.doesNotMatch(enhancedReaderSource, /LessonContextImage|Context image|AI-created editorial illustration/);
 });
+
+test("every LED lesson has a distinct, topic-specific technical diagram", () => {
+  const diagrams = fs.readFileSync(new URL("../app/learn/LedLessonDiagram.tsx", import.meta.url), "utf8");
+  const ids = [...diagrams.matchAll(/^\s+l(\d+): \{/gm)].map(match => Number(match[1]));
+  assert.deepEqual(ids, Array.from({ length: 24 }, (_, index) => index + 1));
+  assert.equal(new Set([...diagrams.matchAll(/kicker: "([^"]+)"/g)].map(match => match[1])).size, 24);
+  assert.match(diagrams, /LED P–N JUNCTION · FUNCTIONAL SECTION/);
+  assert.match(diagrams, /e⁻ \+ h⁺ → photon/);
+  assert.match(diagrams, /LUMEN METHOD · MAINTAINED AVERAGE/);
+  assert.match(diagrams, /DALI-2 BUS · VALID TOPOLOGY/);
+  assert.match(diagrams, /no ring or mesh/i);
+  assert.match(diagrams, /<desc id=\{descriptionId\}>/);
+  assert.match(diagrams, /data-diagram-key=\{`led-lighting:\$\{lessonId\}`\}/);
+  assert.match(enhancedReaderSource, /return <LedLessonDiagram lessonId=\{lessonId\} \/>/);
+  assert.doesNotMatch(enhancedReaderSource, /input · regulation · junction · optics · control · environment/);
+});
