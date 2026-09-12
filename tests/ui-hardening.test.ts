@@ -121,6 +121,15 @@ test("print reports hide explicit screen wrappers without hiding their report ro
   assert.doesNotMatch(designer, /\.nav, main, footer \{ display: none !important; \}/);
 });
 
+test("circuit designer has narrow-screen layout and jontAWorld attribution", () => {
+  const design = read("../app/design/page.tsx");
+  assert.match(design, /Built by jontAWorld/);
+  assert.match(design, /@media \(max-width: 980px\)/);
+  assert.match(design, /@media \(max-width: 360px\)/);
+  assert.match(design, /min-height: 44px/);
+  assert.match(design, /overflow-wrap: anywhere/);
+});
+
 test("instruction diagrams retain critical engineering qualifications", () => {
   const course = read("../app/learn/[slug]/CourseExperience.tsx");
   assert.match(course, /MCB OPERATING REGIONS · SCHEMATIC ONLY/);

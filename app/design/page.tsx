@@ -248,7 +248,7 @@ export default function DesignPage() {
 
       <footer style={{ borderTop: "1px solid var(--border)", padding: "3rem 1.5rem" }} className="dz-noprint">
         <div className="footer">
-          <div className="footer-copy">ElectraCore · Built by Brian Josiah</div>
+          <div className="footer-copy">ElectraCore · Built by jontAWorld</div>
           <Link href="/calculate" className="footer-link">Individual calculators →</Link>
         </div>
       </footer>
@@ -265,9 +265,9 @@ export default function DesignPage() {
         .dz-flow-dot { width: 20px; height: 20px; border-radius: 50%; background: rgba(var(--core-rgb),0.15); border: 1px solid rgba(var(--core-rgb),0.4); color: var(--core); font-size: 0.7rem; display: flex; align-items: center; justify-content: center; }
         .dz-flow-arrow { color: var(--text-mute); margin-left: 0.6rem; }
 
-        .dz-layout { max-width: 1180px; margin: 0 auto; padding: 2rem 1.5rem 5rem; display: grid; grid-template-columns: minmax(0,1fr) 380px; gap: 1.75rem; align-items: start; }
+        .dz-layout { width: 100%; max-width: 1180px; margin: 0 auto; padding: 2rem 1.5rem 5rem; display: grid; grid-template-columns: minmax(0,1fr) minmax(300px,380px); gap: 1.75rem; align-items: start; }
         .dz-inputs { display: flex; flex-direction: column; gap: 1.25rem; }
-        .dz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
+        .dz-card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; }
         .dz-card-head { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
         .dz-card-head h2 { font-size: 1.1rem; font-weight: 800; }
         .dz-step { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; background: rgba(var(--core-rgb),0.15); border: 1px solid rgba(var(--core-rgb),0.4); color: var(--core); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
@@ -275,36 +275,36 @@ export default function DesignPage() {
         .dz-field-label { display: block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); margin-bottom: 0.5rem; }
 
         .dz-seg { display: flex; gap: 0.4rem; margin-bottom: 0.6rem; background: var(--bg3); padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
-        .dz-seg button { flex: 1; padding: 0.55rem; border-radius: 7px; border: none; background: transparent; color: var(--text-dim); font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.16s; }
+        .dz-seg button { min-height: 42px; flex: 1; padding: 0.55rem; border-radius: 7px; border: none; background: transparent; color: var(--text-dim); font-family: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.16s; }
         .dz-seg button.on { background: var(--core); color: #000; }
         .dz-seg-sm { margin-bottom: 1rem; }
         .dz-seg-sm button { padding: 0.4rem; font-size: 0.8rem; }
         .dz-seg-sm button.on { background: rgba(var(--core-rgb),0.9); }
 
-        .dz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
+        .dz-grid { min-width: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0.875rem; }
         .dz-grid-3 { grid-template-columns: 1fr 1fr 1fr; margin-bottom: 1rem; }
         @media (max-width: 560px) { .dz-grid, .dz-grid-3 { grid-template-columns: 1fr; } }
         .dz-fg { display: flex; flex-direction: column; gap: 5px; }
         .dz-fg label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); }
         .dz-fg label span { color: var(--text-mute); }
-        .dz-fg input, .dz-fg select { padding: 0.7rem 0.85rem; border-radius: var(--radius-sm); background: var(--bg3); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem; font-family: inherit; outline: none; transition: border-color 0.18s; }
+        .dz-fg input, .dz-fg select { width: 100%; min-width: 0; min-height: 44px; padding: 0.7rem 0.85rem; border-radius: var(--radius-sm); background: var(--bg3); border: 1px solid var(--border); color: var(--text); font-size: 0.92rem; font-family: inherit; outline: none; transition: border-color 0.18s; }
         .dz-fg input:focus, .dz-fg select:focus { border-color: rgba(var(--core-rgb),0.5); }
         .dz-limit-hint { font-size: 0.78rem; color: var(--text-dim); line-height: 1.55; align-self: center; }
         .dz-limit-hint strong { color: var(--volt); }
 
         .dz-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-        .dz-chips button { padding: 0.4rem 0.8rem; border-radius: 100px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; cursor: pointer; transition: all 0.16s; }
+        .dz-chips button { min-height: 42px; padding: 0.4rem 0.8rem; border-radius: 100px; border: 1px solid var(--border); background: transparent; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; cursor: pointer; transition: all 0.16s; }
         .dz-chips button:hover { border-color: rgba(var(--core-rgb),0.4); color: var(--text); }
         .dz-chips button.on { background: rgba(var(--core-rgb),0.15); border-color: rgba(var(--core-rgb),0.5); color: var(--core); font-weight: 700; }
 
         .dz-method-list { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
-        .dz-method { display: flex; gap: 0.875rem; align-items: center; text-align: left; padding: 0.75rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); cursor: pointer; transition: all 0.16s; }
+        .dz-method { width: 100%; min-height: 58px; display: flex; gap: 0.875rem; align-items: center; text-align: left; padding: 0.75rem 0.875rem; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg2); cursor: pointer; transition: all 0.16s; }
         .dz-method:hover { border-color: rgba(var(--core-rgb),0.35); }
         .dz-method.on { border-color: rgba(var(--core-rgb),0.6); background: rgba(var(--core-rgb),0.07); }
         .dz-method-id { width: 30px; height: 30px; flex-shrink: 0; border-radius: 7px; background: rgba(var(--volt-rgb),0.12); border: 1px solid rgba(var(--volt-rgb),0.3); color: var(--volt); font-family: 'JetBrains Mono', monospace; font-weight: 700; display: flex; align-items: center; justify-content: center; }
-        .dz-method-body { display: flex; flex-direction: column; gap: 2px; }
+        .dz-method-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
         .dz-method-body strong { font-size: 0.88rem; color: var(--text); }
-        .dz-method-body span { font-size: 0.76rem; color: var(--text-mute); line-height: 1.45; }
+        .dz-method-body span { font-size: 0.76rem; color: var(--text-mute); line-height: 1.45; overflow-wrap: anywhere; }
 
         .dz-result { position: sticky; top: 80px; }
         .dz-result-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; transition: border-color 0.25s, box-shadow 0.25s; }
@@ -336,25 +336,40 @@ export default function DesignPage() {
         .dz-check.ok .dz-check-mark { color: var(--ground); }
         .dz-check.no .dz-check-mark { color: var(--hot); }
         .dz-check-label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
-        .dz-check-detail { font-size: 0.78rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+        .dz-check-detail { font-size: 0.78rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; margin-top: 1px; overflow-wrap: anywhere; }
 
         .dz-export { width: 100%; padding: 0.8rem; border-radius: var(--radius-sm); background: var(--core); color: #000; border: none; font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer; transition: opacity 0.16s, transform 0.14s; }
         .dz-export:hover { opacity: 0.9; transform: translateY(-1px); }
         .dz-disclaimer { font-size: 0.74rem; color: var(--text-mute); line-height: 1.55; margin-top: 0.875rem; text-align: center; }
 
-        @media (max-width: 920px) {
+        @media (max-width: 980px) {
           .dz-layout { grid-template-columns: 1fr; }
           .dz-result { position: static; }
+          .dz-result-card { max-width: 720px; }
         }
         @media (max-width: 520px) {
           .dz-hero { padding: 2.5rem 0 2rem; }
           .dz-hero-inner { padding-inline: 1rem; }
           .dz-title { font-size: clamp(2rem, 10vw, 2.55rem); }
           .dz-sub { font-size: 0.95rem; line-height: 1.65; margin-bottom: 1.25rem; }
-          .dz-layout { padding: 1.25rem 1rem 3rem; }
+          .dz-layout { padding: 1.25rem max(1rem, 4vw) 3rem; }
+          .dz-card { padding: 1rem; }
+          .dz-flow { gap: .6rem .85rem; }
+          .dz-flow-arrow { display: none; }
+          .dz-flow-node { font-size: .72rem; }
           .dz-section { padding: 1rem; }
           .dz-metrics { grid-template-columns: 1fr; }
           .dz-hero-glow { width: 100%; right: 0; }
+          .dz-result-card { padding: 1rem; }
+          .dz-export { min-height: 46px; }
+        }
+
+        @media (max-width: 360px) {
+          .dz-title { font-size: 1.9rem; }
+          .dz-sub { font-size: .9rem; }
+          .dz-seg { flex-direction: column; }
+          .dz-seg-sm { flex-direction: row; }
+          .dz-headline-num { font-size: 2.7rem; }
         }
 
         /* Print: only the summary */
