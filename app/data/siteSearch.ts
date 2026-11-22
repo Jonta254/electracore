@@ -1,3 +1,4 @@
+import { VISUAL_LESSONS, VISUAL_COURSES, VISUAL_TOPIC_KEYWORDS } from "./visualLessons";
 // Keep this index lightweight: do not import the full guide article/diagram bundle into the global header.
 export type SiteSearchItem = { title: string; type: "Course" | "Calculator" | "Guide" | "Tool"; description: string; href: string; keywords?: string };
 const courseRows = [
@@ -33,9 +34,14 @@ const guideRows = [
   ["Single-Phase Socket Outlet Wiring", "single-phase-socket-wiring", "Ring and radial final circuits, spurs, terminations and checks.", "Wiring"],
 ];
 export const SITE_SEARCH_ITEMS: SiteSearchItem[] = [
+  { title: "Visual learning library", type: "Tool", description: "Browse 45 illustrated lesson guides, with searchable diagrams and three-step explanations.", href: "/learn/visuals", keywords: "drawings illustrations visual gallery" },
+  { title: "Lab research & illustration register", type: "Guide", description: "Primary references, source scope and illustration provenance for all nine labs.", href: "/labs/references", keywords: "sources research citations drawings" },
+  { title: "Interactive labs", type: "Tool", description: "Explore nine course labs: circuits, three-phase waves, solar energy, lighting and more.", href: "/labs", keywords: "simulation experiments playground" },
+  ...courseRows.map(([title, slug]) => ({ title: `${title} lab`, type: "Tool" as const, description: `Explore the teaching model for ${title}.`, href: `/labs/${slug}`, keywords: "interactive simulation experiment" })),
   { title: "Circuit Designer", type: "Tool", description: "Size and check a circuit from load through protective device, cable and voltage drop.", href: "/design", keywords: "load design report" },
   { title: "Saved calculations", type: "Tool", description: "Review calculations stored on this device and prepare a printable report.", href: "/calculate#saved-calculations", keywords: "history reports" },
   ...courseRows.map(([title, slug, description]) => ({ title, type: "Course" as const, description, href: `/learn/${slug}` })),
   ...calculatorRows.map(([title, id, description]) => ({ title, type: "Calculator" as const, description, href: `/calculate#${id}` })),
   ...guideRows.map(([title, slug, description, keywords]) => ({ title, type: "Guide" as const, description, href: `/guides/${slug}`, keywords })),
+  ...VISUAL_LESSONS.map(item => ({ title: item.title, type: "Guide" as const, description: `${VISUAL_COURSES[item.courseSlug]}: illustrated lesson with three guided steps.`, href: `/learn/${item.courseSlug}/${item.lessonId}#visual-${item.lessonId}`, keywords: `visual diagram drawing ${item.kind} ${VISUAL_TOPIC_KEYWORDS[item.kind] ?? ""}` })),
 ];

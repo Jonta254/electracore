@@ -8,6 +8,7 @@ import { ElectraCoreLogoMark } from "./Logo";
 
 const NAV_LINKS = [
   { label: "Learn", href: "/learn" },
+  { label: "Labs", href: "/labs" },
   { label: "Calculators", href: "/calculate" },
   { label: "Circuit Designer", href: "/design" },
   { label: "References", href: "/guides" },

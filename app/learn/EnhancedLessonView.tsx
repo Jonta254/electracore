@@ -4,6 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { EnhancedLesson } from "./enhancedLessons";
 import { getProfessionalApproval } from "./contentApproval";
 import { LedLessonDiagram } from "./LedLessonDiagram";
+import StudyDeck from "./StudyDeck";
+import LessonVisual from "./visuals/LessonVisual";
+import { getLessonVisual, hasLessonVisual } from "./visuals/registry";
+import CourseEquipmentCard from "../components/CourseEquipmentCard";
 
 function DomesticLightingDiagram({ lessonId }: { lessonId: string }) {
   const titleId = `diagram-domestic-wiring-${lessonId}`;
@@ -243,14 +247,16 @@ const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ 
 const handoutName = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export function EnhancedLessonView({ lesson, courseSlug, lessonId, lessonTitle }: { lesson: EnhancedLesson; courseSlug: string; lessonId: string; lessonTitle: string }) {
+  const visualSpec = getLessonVisual(courseSlug, lessonId);
   const professionalApproval = getProfessionalApproval(`${courseSlug}:${lessonId}`);
   const sections = useMemo(() => [
     { id: `purpose-${lessonId}`, label: "Purpose" },
+    ...(hasLessonVisual(courseSlug, lessonId) ? [{ id: `visual-${lessonId}`, label: "Visual guide" }] : []),
     { id: `theory-${lessonId}`, label: "Core theory" },
     { id: `example-${lessonId}`, label: "Worked example" },
     { id: `check-${lessonId}`, label: "Knowledge check" },
     { id: `sources-${lessonId}`, label: "Sources" },
-  ], [lessonId]);
+  ], [courseSlug, lessonId]);
   const [activeSection, setActiveSection] = useState(sections[0].id);
   const [readingProgress, setReadingProgress] = useState(0);
 
@@ -258,6 +264,9 @@ export function EnhancedLessonView({ lesson, courseSlug, lessonId, lessonTitle }
     const article = document.querySelector(`#lesson-reader-${CSS.escape(lessonId)} .lesson-reading-column`);
     if (!(article instanceof HTMLElement)) return;
     const copy = article.cloneNode(true) as HTMLElement;
+    copy.querySelectorAll(".lesson-visual-controls").forEach(element => element.remove());
+    copy.querySelectorAll(".is-enlarged").forEach(element => element.classList.remove("is-enlarged"));
+    copy.querySelectorAll(".study-deck").forEach(element => element.remove());
     copy.querySelector(".lesson-print-header")?.remove();
     copy.querySelector(".lesson-print-footer")?.remove();
     copy.querySelectorAll(".lesson-print-answer").forEach(answer => answer.remove());
@@ -285,6 +294,7 @@ export function EnhancedLessonView({ lesson, courseSlug, lessonId, lessonTitle }
     const title = `${courseTitle}: ${lessonTitle}`;
     const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>
       @page{size:A4 portrait;margin:16mm 15mm 18mm}*{box-sizing:border-box}body{margin:0;color:#17191d;background:#fff;font:10.5pt/1.55 Arial,sans-serif}main{max-width:180mm;margin:auto}.handout-head{border-bottom:2px solid #b97800;margin-bottom:8mm;padding-bottom:5mm}.brand{color:#9a6100;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.handout-head h1{font-size:20pt;line-height:1.18;margin:2mm 0}.meta{color:#50545b;font-size:8.5pt}.lesson-print-header{display:none}h3{font-size:13pt;line-height:1.25;margin:7mm 0 2mm;break-after:avoid}p,li{orphans:3;widows:3}ul,ol{padding-left:6mm}.lesson-context-frame img{display:block;width:100%;height:auto;max-height:105mm;object-fit:cover}.lesson-context-media,.enhanced-diagram,.lesson-callout,.lesson-formula,.terms-table-wrap,.worked-steps{break-inside:avoid}.enhanced-diagram{display:block;width:100%;height:auto;background:#0a0c10;border-radius:2mm;margin:5mm 0}.lesson-context-media{margin:6mm 0}.lesson-context-media figcaption{color:#4c5158;font-size:8pt;margin-top:2mm}.lesson-context-media figcaption span{color:#9a6100;font-weight:700;margin-right:2mm;text-transform:uppercase}.lesson-callout{border-left:1mm solid #777;background:#f4f5f6;padding:3mm 4mm;margin:4mm 0}.lesson-callout.safety,.lesson-callout.mistake{border-color:#b42318}.lesson-callout.local{border-color:#b97800}.lesson-callout.example{border-color:#147d64}.lesson-callout.remember{border-color:#087a91}.lesson-callout strong{display:block;margin-bottom:1mm}.lesson-formula{border-block:.4mm solid #b97800;padding:4mm;margin:4mm 0}.lesson-formula code{font-size:12pt;color:#704800;overflow-wrap:anywhere}.terms-table{width:100%;border-collapse:collapse;font-size:8.5pt}.terms-table caption{text-align:left;font-weight:700;margin-bottom:2mm}.terms-table th,.terms-table td{border:.25mm solid #b9bdc3;padding:2mm;text-align:left;vertical-align:top}.terms-table thead{display:table-header-group}.worked-answer{border-left:1mm solid #147d64;padding:2mm 3mm;font-weight:700}.lesson-sources{border-top:.3mm solid #888;margin-top:8mm;font-size:8pt}.lesson-sources a{color:#164e63;overflow-wrap:anywhere}.lesson-sources a::after{content:" (" attr(href) ")";font-size:7pt;color:#555}.lesson-check-detail>summary{font-weight:700}.lesson-check-detail>*{display:block!important}.handout-foot{border-top:.3mm solid #aaa;margin-top:8mm;padding-top:3mm;color:#555;font-size:7.5pt}a{color:inherit}@media print{main{max-width:none}.handout-download-note{display:none}}
+    .lesson-topic-drawing{background:#edf0e7!important}.lesson-visual-viewport svg{width:100%;min-width:0;height:auto}.lesson-visual-equivalent li{margin-bottom:2mm}.lesson-visual-limit,.lesson-visual-source{font-size:8pt}.lesson-visual-source a{overflow-wrap:anywhere}.lesson-visual figure{margin:0}.lesson-visual figcaption{padding:2mm 0}
     </style></head><body><main><header class="handout-head"><div class="brand">ElectraCore lesson handout</div><h1>${escapeHtml(lessonTitle)}</h1><div class="meta">${escapeHtml(courseTitle)} · Lesson ${escapeHtml(lessonId.replace(/^l/, ""))} · ${escapeHtml(lesson.difficulty)} · Editorial review ${escapeHtml(lesson.reviewDate)}</div></header>${copy.innerHTML}<footer class="handout-foot">Educational material for learning and preliminary checks. It does not replace competent design, installation, inspection, or current local requirements.<br>Source lesson: ${escapeHtml(window.location.href)}</footer></main></body></html>`;
     const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
     const link = document.createElement("a");
@@ -342,6 +352,7 @@ export function EnhancedLessonView({ lesson, courseSlug, lessonId, lessonTitle }
       <div className="lesson-reader-layout">
         <aside className="lesson-reader-rail">{contents("lesson-toc")}<button type="button" onClick={() => window.print()}>Print / save PDF</button><button type="button" onClick={downloadHandout}>Download handout</button><span>{Math.round(readingProgress)}% read</span></aside>
         <article className="lesson-reading-column">
+      <StudyDeck key={`${courseSlug}:${lessonId}`} lesson={lesson} />
       <header className="lesson-print-header"><span>ElectraCore lesson handout</span><h1>{lessonTitle}</h1><p>{courseSlug.split("-").map(word => word[0].toUpperCase() + word.slice(1)).join(" ")} · Lesson {lessonId.replace(/^l/, "")} · {lesson.difficulty}</p></header>
 
       <section id={`purpose-${lessonId}`}>
@@ -352,7 +363,8 @@ export function EnhancedLessonView({ lesson, courseSlug, lessonId, lessonTitle }
         <p className="lesson-introduction">{lesson.introduction}</p>
       </section>
 
-      <QuantityDiagram courseSlug={courseSlug} lessonId={lessonId} />
+      {visualSpec ? <LessonVisual key={`${courseSlug}:${lessonId}`} spec={visualSpec} courseSlug={courseSlug} lessonId={lessonId}/> : <QuantityDiagram courseSlug={courseSlug} lessonId={lessonId} />}
+      <CourseEquipmentCard slug={courseSlug} lessonId={lessonId}/>
 
       <section id={`theory-${lessonId}`}>
         <h3>Core theory</h3>{lesson.theory.map(item => <p key={item}>{item}</p>)}

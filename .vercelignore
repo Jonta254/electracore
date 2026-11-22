@@ -1,0 +1,6 @@
+tmp/
+output/
+docs/
+tests/
+scripts/record-product-tour.mjs
+*.log

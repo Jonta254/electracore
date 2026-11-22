@@ -1,0 +1,13 @@
+# Visual discovery and study usability - 22 November 2026
+
+The new `/learn/visuals` page makes the 45 existing guided lesson drawings discoverable as a single library. It adds a responsive gallery, a compact text view, multiword search, course filters, a result count, an empty state with reset and progressive loading in groups of nine. The initial gallery includes one guide from every course. Search matches common technical vocabulary such as oscilloscope, Kirchhoff current/voltage laws, RC time constant, lux and photovoltaic, alongside the guide titles.
+
+Three optional journeys connect nine existing guides: voltage/current/loop balance; cycle/phase/capacitance; and solar conversion/energy/illuminance. These are suggested connections rather than new curriculum modules, qualifications or completion requirements. Each card and journey links to the existing lesson's Visual guide anchor. The library clearly states its selected-reading coverage and model limits.
+
+Course discovery, the lab hub and individual guides link to the library. Global search now includes the library and all 45 guide destinations, with the same topic synonyms. Discovery metadata lives in `app/data/visualLessons.ts` so global navigation does not import the drawing components, source content or the full course database. Tests keep titles, kinds, course IDs and lesson IDs aligned with the drawing registry. The new page has route metadata and a sitemap entry.
+
+Shared study tools across the 223 structured lessons now use phrasing content inside the flashcard button, expose the controlled explanation, announce the current card name and announce newly revealed example steps. Explain it back offers an explicit plain-text download of the learner's question and reflection. Empty reflections cannot be downloaded. Drafts still live in the open lesson; notes remain the existing persistent writing tool. No new storage namespace, account synchronization, scoring or automatic completion was added.
+
+The new library uses original existing SVG drawings and the established dark teal, warm paper and amber visual palette. No new engineering research claims or externally sourced artwork were added; the primary references and retrieval dates documented in the lesson-visual research note remain authoritative. Professional content review is still pending.
+
+Verification and evidence are recorded in `DIGITAL-UPGRADE-VALIDATION.md`. Targeted browser checks cover discovery-to-lesson navigation, global search, gallery/list layouts, filters/reset/empty state, all 45 result cards, unique SVG identifiers, keyboard cards, live example feedback, reflection download and phone/tablet/desktop fit. These checks do not constitute comprehensive assistive-technology certification.

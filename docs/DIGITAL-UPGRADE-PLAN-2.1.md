@@ -1,0 +1,112 @@
+# ElectraCore 2.1 - Digital learning upgrade plan
+
+Revision completed: 21 November 2026; research retrieved 20 November 2026. Supersedes the planning assumptions in the 2.0 PDF. Original PDF retained unchanged. Local implementation has started; no deployment is implied.
+
+## 1. Decision and scope
+
+Upgrade existing lessons in place. Preserve nine courses, 280 lesson IDs, routes, assessments, notes, calculator history and learning progress. Build reusable, bounded experiments alongside existing explanations. Use 2D by default; introduce 3D only where spatial inspection improves a stated objective. Maintain educational and preliminary-design scope.
+
+The first vertical slice is the Ohm's-law lesson, electrical-fundamentals:l9. Add open/closed-circuit exploration to this same experiment before building a separate circuit-construction interface. Plan resistor-band work as a supplemental resistance experience associated with l8; there is no dedicated colour-code lesson in the existing first 37 lessons. Do not invent or renumber curriculum IDs to satisfy the original three-pilot description.
+
+## 2. Audited baseline and evidence limits
+
+Local repository: https://github.com/Jonta254/electracore. Baseline commit: 7247f963ce7e821fd371d1cb6002e2c919442ed3. Inspected on 20 November 2026. Existing unrelated untracked product-tour script was left untouched.
+
+package.json specifies Next.js 16.3.4, React 19.2.4, TypeScript and Tailwind 4. courseTopology.ts enumerates nine courses totaling 280 lessons. CURRICULUM-MATRIX.md records 223 structured enhancements and 280 review records. Crucially, these are editorial/source/calculation review records: the matrix states that no credentialed professional approvals are recorded. Replace the original phrase '280 reviewed lessons' with this distinction in release claims.
+
+CourseExperience.tsx owns the course data and exports the LessonContent renderer. The course overview links to dedicated /learn/[slug]/[lessonId] routes, whose LessonExperience imports that renderer. The optional experiment is attached to its reading-lesson branch. Existing access and assessment policies continue to govern routes and completion.
+
+Verified sources: package.json; app/learn/courseTopology.ts; app/learn/[slug]/CourseExperience.tsx; app/learn/[slug]/[lessonId]/LessonExperience.tsx; app/learn/progress.ts; docs/CURRICULUM-MATRIX.md. This is a local audit, not proof that production runs this commit.
+
+## 3. Research and resulting decisions
+
+Primary-source content was retrieved on 20 November 2026 using AgentCash/Exa; responses were cached source content, not proof of live publication freshness. Decisions below distinguish source requirements from proposed project targets.
+
+- W3C Understanding SC 2.5.7: drag operations need a non-drag single-pointer alternative; keyboard equivalence alone does not satisfy that criterion. Start with labeled numeric inputs and ordinary buttons. A future wiring canvas must support select-source/select-destination clicks as well as keyboard operation. https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+- OpenStax University Physics, section 9.4: V=IR describes ohmic behavior; it is not universal for nonlinear components. Limit the initial model to fixed ohmic resistance. Do not portray incandescent brightness, diode behavior or temperature response using an unexplained linear resistor. https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law
+- Vishay document 20143, Color Code and Standard Resistance Series (revision 28 August 2009), retrieved 21 November 2026: defines four-band and five/six-band roles, fractional multipliers, tolerances and model-dependent TCR markings. The l8 experiment implements this declared scheme, not a universal manufacturer lookup. Supported sixth-band coefficients are brown 100, red 50, orange 15, yellow 25, blue 10 and violet 5 ppm/°C. https://www.vishay.com/docs/20143/colorcod.pdf
+- Google Web Vitals: target LCP at most 2.5 seconds, INP at most 200 milliseconds and CLS at most 0.1 at the 75th percentile, separately for mobile and desktop. These are field targets; build success and lab scores cannot establish them. https://web.dev/articles/vitals
+- Next.js lazy-loading documentation: dynamic imports can split Client Components; conditional rendering can defer loading until needed. Keep the optional experiment in a dynamic chunk and preserve static lesson content. The experiment uses ssr:false so its inputs appear with the working client component, avoiding edits to not-yet-hydrated controls. https://nextjs.org/docs/app/guides/lazy-loading
+
+Benchmark library retained from 2.0: PhET Circuit Construction Kit DC, Falstad, EveryCircuit, Wokwi, MIT OCW 6.002 and All About Circuits. These remain inspiration candidates; this revision does not claim a new feature, license or embedding audit of them. Use original artwork and obtain license evidence before importing external simulator code or assets.
+
+## 4. Product and interaction contract
+
+Keep /learn and existing course/lesson URLs. Lesson structure remains explanation, optional experiment, worked calculation, challenge and existing knowledge check. Guided mode should offer prediction, manipulation, observation and explanation; later Explore mode may allow topology editing within the declared model. Contextually link existing calculators rather than create competing calculation engines.
+
+Use graphite surfaces with labeled amber/cyan/green/red states. Do not communicate path or correctness through colour alone. Every control needs a visible label, clear focus, usable touch target and informative invalid state. Use responsive SVG for future circuit art, text equivalents for every meaningful state and pause/static alternatives for motion. Schematic and object views must share state when introduced.
+
+The first experiment deliberately uses text and standard controls. Visual circuit artwork, saved experiments, undo/redo, presets, instructor view and full exploratory wiring are subsequent work, not claims about the current slice.
+
+## 5. Model contract and correctness
+
+Implemented model: one ideal DC voltage source, one fixed resistor and one ideal switch. All internal values use SI units. Positive conventional current follows source positive through the resistor to source negative. Signed voltage is supported by the pure model; the teaching UI bounds input to 1-24 V and 10-1000 ohms.
+
+Closed path: I=V/R and load power P=VI. Open path: zero steady-state current and power. Zero-resistance closed paths return an explicit short/degenerate state without a plausible finite current. Non-finite inputs, negative resistance and arithmetic overflow return explicit invalid states. No thermal, source-impedance, lamp, semiconductor, transient or installation-compliance behavior is modeled.
+
+Use idealResistiveCurrent in both the existing calculator's current branch and the experiment. Test source/load balance and V=IR on positive, zero and reversed voltage, plus open paths, shorts and invalid inputs. Reference-fixture acceptance uses absolute error at most 1e-10 for the bounded fixtures; future general networks must define scale-aware relative and absolute tolerances before implementation.
+
+Challenge: reach 20 mA with a closed path, accepting at most 0.1 mA absolute error on the unrounded current. It is formative feedback only and does not write lesson completion. A future graph solver needs explicit node/edge schemas, reference node, source constraints, floating-network detection and singular-system handling before it replaces the bounded model.
+
+Resistor model: four bands contain two significant digits, multiplier and tolerance; five bands add a third significant digit; six add the supported temperature coefficient. Compute nominal resistance from significant digits times multiplier; derive tolerance bounds from the unrounded nominal. Reject unsupported roles, band counts and leading zero. Missing tolerance bands and zero-ohm links are explicitly outside the exercise. The challenge accepts 4.7 kΩ at ±5%; temperature coefficient is not tolerance. Power rating and voltage limits cannot be inferred from colours.
+
+## 6. Curriculum manifest and reusable engines
+
+docs/visual-enhancement-manifest.json maps all 37 Electrical Fundamentals lessons by stable course slug and lesson ID. Each row records title, primary experience, implementation status, experiment identifier and review status. Existing quizzes/exercises remain assessments. Planned rows are not completed enhancements. Validate uniqueness, topology and title matching before expansion.
+
+Next engines: graph-based ideal DC, waveform/phase, virtual instruments, component explorer, wiring/fault teaching, power/energy and deterministic challenge evaluation. Each needs a declared domain, units, assumptions, reference fixtures and an accessibility alternative. AC/transient and SPICE integration require separate numerical and license evaluation. Prioritize each of the remaining eight courses by instructional value and review risk; do not build 280 bespoke apps.
+
+Each new enhancement specification must include objective, prerequisites, prediction, actions, expected observations, worked math, misconceptions, challenge rules, nonvisual alternative, sources, review identity/status and verification evidence.
+
+## 7. Persistence and compatibility
+
+Preserve electracore.calc.history.v1, ec-progress, ec-completed-{courseSlug} and electracore.learning.v2. The current experiment uses in-memory state only and cannot overwrite legacy progress. Existing completion requirements remain authoritative.
+
+Before saved experiments ship, define electracore.experiments.v1 with schema version, course/lesson IDs, model version, attempts, challenge result, saved preset and timestamp. Validate imported data as unknown; reject unsupported future versions without rewriting them. Quarantine or ignore corrupt records with an explanation. Do not delete legacy keys. Test unavailable storage, malformed JSON, partial valid records, round-trip export/import and reset scoped to experiment data. Account sync remains optional future work.
+
+## 8. Measurable acceptance and release evidence
+
+- Mathematics: bounded reference tests pass; invalid states never display NaN or Infinity. General-network accuracy remains a separate gate.
+- Compatibility: course count, all IDs and assessment mappings remain; existing progress and notes tests pass. Experiment feedback cannot mark a lesson complete.
+- Interaction: voltage, resistance, switch, reset and challenge work; blank and out-of-range values receive clear feedback. Test both route entry points, including navigation between lessons.
+- Accessibility: keyboard-only and click/tap operation, visible focus, 200% zoom, no horizontal overflow at 320 CSS px, reduced motion, contrast and screen-reader output require manual browser evidence. Target WCAG 2.2 AA; do not claim conformance from lint alone.
+- Performance: proposed pilot budget is at most 30 kB additional compressed JavaScript on the activated lesson, no 3D dependency and no new third-party requests. Record the production-bundle delta. Use throttled mobile lab runs as diagnostics and real-user p75 metrics for the Web Vitals targets in section 3.
+- Learning: proposed usability gate is at least four of five consenting pilot learners completing the controls/challenge without assistance and explaining the inverse resistance relationship. This is a formative usability check, not proof of learning efficacy. Broader outcomes require a larger designed evaluation.
+- Engineering: npm run verify, model fixtures and manifest consistency tests pass. Browser and performance evidence must be recorded separately.
+- Release: preview review, owner decisions, known limitations and rollback recorded before enabling the flag. Disable NEXT_PUBLIC_INTERACTIVE_LABS and rebuild/redeploy for rollback; this is a build-time public flag, not an instant remote toggle.
+
+## 9. Ownership and review decisions
+
+These are proposed responsibilities, not invented staff assignments. Product owner accepts objectives, scope and learner pilot. Engineering lead owns renderer integration, schemas and numerical implementation. Electrical educator/domain reviewer checks model explanations and reference answers. Credentialed reviewer approves operational/high-risk content against the chosen jurisdiction. QA/accessibility reviewer owns device, keyboard and assistive-technology evidence. Release owner enables the preview/production flag and records rollback.
+
+Actual names and availability are unassigned. No milestone requiring their sign-off may be described as accepted until a named person records a decision, date and reviewed version. Low-risk local implementation can proceed while those assignments remain open.
+
+## 10. Effort, dependencies and budget
+
+Planning assumption: one full-time experienced engineer, a part-time electrical educator (about one day/week) and part-time QA/accessibility help (about one day/week), with timely review access. These are staffing assumptions, not booked people.
+
+Audit and manifest: 3-5 engineer-days. Shared shell and bounded model: 5-8 days. Three pilot experiences and integration: 7-12 days. Pilot release hardening: 3-5 days. Sequential pilot total: 18-30 engineer-days (roughly 4-6 working weeks), excluding blocked review time. A general graph solver is not included in that bounded pilot estimate.
+
+Full Fundamentals expansion: provisional 3-5 additional weeks; remaining eight courses: provisional 8-16 weeks; broader hardening: 1-2 weeks. Re-estimate after pilot throughput and review results. Do not promise a fixed date from these ranges.
+
+Budget formula: engineer-days multiplied by agreed daily rate, plus educator and QA review days at their rates, plus approved asset/licensing and hosting costs. Rates, currency and spending cap are not supplied, so no currency total is asserted. No recurring service purchase is required for the bounded pilot.
+
+Dependencies: stable renderer contract, named educational reviewer, browser/device coverage and preview access. Expansion depends on measured pilot results, licensed/original assets and content-specific numerical models. Operational wiring instruction additionally depends on jurisdiction and credentialed approval.
+
+## 11. Implementation status and next backlog
+
+Implemented locally in this revision: audited commit evidence; 37-row manifest; pure bounded ideal-DC model; shared calculator current function; optional dynamically imported l9 experiment with a state-linked circuit SVG, guided prediction and open/closed switch; l8 four/five/six-band resistor experiment with labelled SVG, selectors, tolerance bounds, TCR and deterministic challenge; reset controls; numerical and manifest tests. Flag defaults off unless NEXT_PUBLIC_INTERACTIVE_LABS=true at build time.
+
+Browser-checked on 21 November: mobile controls, current/power update, open-path output, challenge pass/fail, blank-input blocking, reset, keyboard switch operation and lesson isolation; no uncaught page errors. These are smoke checks, not full WCAG conformance. Browser testing exposed an early-edit reset during client hydration; rendering the interactive controls client-side resolved it in the repeat check.
+
+Expanded production-browser checks passed at 320 CSS px: guided prediction, open-path SVG/readings, 4/5/6-band switching, target challenge and bounds, supported TCR changes, keyboard reset and route isolation; no horizontal overflow or uncaught page errors. All 105 unit/consistency tests and the production Webpack build passed. The two experiment chunks total 5,204 gzip bytes, excluding shared code/CSS and registry delta.
+
+Next: full accessibility and bundle measurements; named review; isolated saved experiment schema and release review. The three pilot topics now have local implementations, but this does not establish release readiness or credentialed content approval.
+
+Then add a graph solver and conservation visualization, expand the 37 lessons by objective, and roll out course by course. Retain professional review requirements for protection, earthing, live measurements and installation procedures. Monitor faults and learner feedback after release.
+
+## 12. Risks and controls
+
+Incorrect teaching: bounded models, shared equations, fixtures and domain review. Data loss: no new progress writes in the first slice, then isolated versioned records. Mobile friction: standard controls and click alternatives before drag interfaces. Excessive bundle cost: dynamic import and measured budget. Unsafe operational implications: explicit educational scope and named jurisdictional review. Scope growth: manifest statuses and staged engine contracts. Review bottlenecks: visible unassigned owners and no false approval claims.
+
+Verification results are recorded in docs/DIGITAL-UPGRADE-VALIDATION.md after the local checks. A passing build is not a deployed release or a completed accessibility/learning evaluation.

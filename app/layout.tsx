@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { GlobalHeader } from "./components/GlobalHeader";
+import ExploreBridge from "./components/ExploreBridge";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://electracore.vercel.app"),
@@ -27,7 +28,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip-link" href="#main-content">Skip to main content</a>
         <GlobalHeader />
-        <div id="main-content">{children}</div>
+        <div id="main-content" tabIndex={-1}>{children}</div>
+        <ExploreBridge />
         <aside className="site-safety-notice" aria-label="Electrical safety notice">
           <strong>Educational use:</strong> ElectraCore supports learning and preliminary checks. It does not replace a competent electrician or engineer. Verify results, equipment data, and current local regulations before installation or live work.
         </aside>

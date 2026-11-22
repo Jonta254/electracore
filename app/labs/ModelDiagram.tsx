@@ -1,0 +1,16 @@
+import type { LabKind } from "./catalogue";
+type Props={kind:LabKind;switch1:boolean;switch2:boolean;running:boolean;overloaded:boolean};
+export default function ModelDiagram({kind,switch1,switch2,running,overloaded}:Props){
+ const on=switch1===switch2;
+ const flow:Record<string,[string,string,string]>={fault:["Source voltage U","Whole-loop Z","I = U / Z"],loss:["Current I","Loop resistance R","Loss = I²R"],solar:["Rated array kW","Sun-hours × η","Daily energy kWh"],measurement:["Isolated R","Combined lead R","Meter / REL"],lighting:["Useful lumens","Reference area m²","Average lux"]};
+ const labels=flow[kind]??["Model input","Relationship","Model output"];
+ return <svg className="lab-model-diagram" viewBox="0 0 640 340" role="img" aria-label={kind==="switching"?`Abstract two-changeover-switch diagram; path ${on?"complete":"open"}.`:kind==="control"?`Conceptual seal-in logic; contactor ${running?"engaged":"released"}, overload ${overloaded?"tripped":"clear"}. No installation terminals.`:`Teaching relationship diagram: ${labels.join(" to ")}. Not an installation schematic.`}>
+ <g fill="none" stroke="#b4c9d4" strokeWidth="3" strokeLinejoin="round">
+ {kind==="switching"?<><path d="M70 105V55H145V135M70 165V265H570V135H541M405 135H489M225 90H325M225 180H325"/><circle cx="70" cy="135" r="30"/><path d="M60 135H80M70 125V145"/><circle cx="515" cy="135" r="26" fill={on?"#d7c88c":"#263c49"}/><path d={switch1?"M145 135L225 180":"M145 135L225 90"} stroke="var(--lab-accent)"/><path d={switch2?"M325 180L405 135":"M325 90L405 135"} stroke="var(--lab-accent)"/>{[[145,135],[225,90],[225,180],[325,90],[325,180],[405,135]].map(([x,y])=><circle key={`${x}-${y}`} cx={x} cy={y} r="4" fill="#152631"/>)}</>
+ :kind==="control"?<><path d="M55 65V275M585 65V275M55 145H110M140 145H190M220 145H310M340 145H475M525 145H585M270 145V230H310M340 230H410V145"/><path d="M110 130V160M140 130V160M105 164L145 126"/><path d={overloaded?"M190 130V160M220 130V160":"M190 130V160M220 130V160M185 164L225 126"}/><path d="M310 130V160M340 130V160M310 215V245M340 215V245"/>{running?<path d="M310 230H340" stroke="var(--lab-accent)"/>:null}<circle cx="500" cy="145" r="25" fill={running?"#3a6c63":"#263c49"}/></>
+ :<>{labels.map((label,i)=><g key={label}><rect x={35+i*205} y="95" width="160" height="100" rx="7" fill="#223746"/>{i<2?<path d={`M${195+i*205} 145h45m-12-8 12 8-12 8`} stroke="var(--lab-accent)"/>:null}</g>)}</>}
+ </g>
+ <g fill="#d7e3e8" fontFamily="Arial,sans-serif" fontSize="15" textAnchor="middle">
+ {kind==="switching"?<><text x="145" y="215">S₁: {switch1?"B":"A"}</text><text x="405" y="215">S₂: {switch2?"B":"A"}</text><text x="515" y="141" fill="#142a32">{on?"ON":"OFF"}</text><text x="320" y="310">Abstract contact paths · not product terminal positions</text></>:kind==="control"?<><text x="125" y="113">Stop / NC</text><text x="205" y="84">Overload / NC</text><text x="325" y="113">Start / NO</text><text x="325" y="267">Hold / NO</text><text x="500" y="151">KM</text><text x="320" y="313">Conceptual command logic only · no safety function modeled</text></>:<>{labels.map((l,i)=><text key={l} x={115+i*205} y="151">{l}</text>)}<text x="320" y="260">Relationship diagram · see numeric results and assumptions</text></>}
+ </g></svg>;
+}

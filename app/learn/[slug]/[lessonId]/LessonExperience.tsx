@@ -10,6 +10,7 @@ import type { CourseLearningState } from "../../progress";
 import { loadCourseLearning, saveLastLesson, saveLessonCompletion } from "../../progress";
 import { ASSESSMENT_PASS_SCORE } from "../../assessment";
 import { canMarkLessonComplete } from "../../completionPolicy";
+import { findLab } from "../../../labs/catalogue";
 
 const EMPTY_LEARNING: CourseLearningState = { completedLessons: [], assessments: {}, completedExercises: [] };
 
@@ -21,6 +22,7 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
   const router = useRouter();
   const course = COURSES[slug];
   const [learning, setLearning] = useState<CourseLearningState>(EMPTY_LEARNING);
+  const [focusMode, setFocusMode] = useState(false);
 
   const location = useMemo(() => {
     if (!course) return null;
@@ -80,7 +82,7 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
       : null;
 
   return (
-    <main className="lesson-route" style={{ "--lesson-accent": course.color } as CSSProperties}>
+    <main className={`lesson-route ${focusMode ? "is-focus-mode" : ""}`} style={{ "--lesson-accent": course.color } as CSSProperties}>
       <header className="lesson-route-header">
         <div className="lesson-route-breadcrumb"><Link href="/learn">Courses</Link><span>/</span><Link href={`/learn/${slug}`}>{course.title}</Link><span>/</span><span>{courseModule.title}</span></div>
         <div className="lesson-route-title-row">
@@ -90,6 +92,8 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
         {requirementText && !isComplete ? <p className="lesson-completion-requirement">{requirementMet ? "Completion requirement met. You can now mark this lesson complete." : requirementText}</p> : null}
         <div className="lesson-route-progress" aria-label={`${index + 1} of ${lessons.length} lessons`}><span style={{ width: `${((index + 1) / lessons.length) * 100}%` }} /></div>
       </header>
+
+      <div className="lesson-studio-toolbar"><div><span className="studio-kicker">YOUR LEARNING WORKBENCH</span><p>Understand the idea. Explore a related model. Explain it back.</p></div><div>{findLab(slug)?<Link href={`/labs/${slug}`} className="studio-button">Open course lab ↗</Link>:null}<button className="studio-button" type="button" aria-pressed={focusMode} onClick={()=>setFocusMode(f=>!f)}>{focusMode?"Show syllabus":"Focus on the lesson"}</button></div></div>
 
       <div className="lesson-route-layout">
         <aside className="lesson-syllabus" aria-label="Course syllabus">

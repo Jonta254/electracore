@@ -4,6 +4,9 @@ import { useState, useEffect } from "react";
 import { ArrowRight, BookOpen, RotateCcw, Search, ShieldCheck } from "lucide-react";
 import { OPEN_PREVIEW_NOTICE, evaluateLearningAccess } from "./accessPolicy";
 import { loadCourseLearning } from "./progress";
+import LearningInvitation from "../components/LearningInvitation";
+import { findLab } from "../labs/catalogue";
+import LabArt from "../labs/LabArt";
 
 /* ─── Course SVG Thumbnails ─── */
 function ThumbFundamentals() {
@@ -172,7 +175,7 @@ function ThumbThreePhase() {
         for(let x=0;x<=280;x+=4){
           const angle = (x/280)*4*Math.PI + w.phase*Math.PI/180;
           const y = 70 - Math.sin(angle)*40;
-          pts.push(`${x+20},${y}`);
+          pts.push(`${x+20},${y.toFixed(3)}`);
         }
         return (
           <g key={wi}>
@@ -646,7 +649,7 @@ export default function LearnPage() {
     <main className="catalogue-page">
       <header className="catalogue-intro">
         <p className="catalogue-eyebrow">Structured electrical learning</p>
-        <h1>Choose a course with a clear purpose.</h1>
+        <h1>Build your electrical<br/><span className="catalogue-title-accent">intuition.</span></h1>
         <p>Follow a pathway from first principles to installation concepts, measurement, machines, design, and renewable systems. Every course is open access.</p>
         <dl className="catalogue-summary">
           <div><dt>9</dt><dd>Courses</dd></div>
@@ -656,6 +659,8 @@ export default function LearnPage() {
         </dl>
         <p className="catalogue-notice" role="status">{OPEN_PREVIEW_NOTICE}</p>
       </header>
+
+      <LearningInvitation />
 
       <section className="catalogue-tools" aria-labelledby="catalogue-filter-title">
         <div className="catalogue-search">
@@ -684,7 +689,7 @@ export default function LearnPage() {
             const action = courseProgress > 0 ? "Continue course" : "Start course";
             return <article key={course.slug} className="catalogue-course" style={{ "--course-accent": course.color } as React.CSSProperties}>
               <div className="catalogue-course-number">{String(index + 1).padStart(2, "0")}</div>
-              <div className="catalogue-course-visual" aria-hidden="true">{course.thumb}</div>
+              <div className="catalogue-course-visual" aria-hidden="true">{findLab(course.slug)?<LabArt kind={findLab(course.slug)!.kind} accent={course.color}/>:course.thumb}</div>
               <div className="catalogue-course-copy">
                 <p className="catalogue-pathway">{detail.pathway}</p>
                 <h2><Link href={"/learn/" + course.slug}>{course.title}</Link></h2>

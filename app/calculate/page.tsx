@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { idealResistiveCurrent } from "../learn/simulations/idealDc";
 import Link from "next/link";
 import { Activity, Cable as CableIcon, CircuitBoard, Gauge, Lightbulb, Network, Sigma, Zap, type LucideIcon } from "lucide-react";
 import { CALC_HISTORY_KEY, LEGACY_CALC_HISTORY_KEY, MAX_CALC_HISTORY, parseCalculationHistory, serializeCalculationHistory, type CalculationHistoryEntry } from "./history";
@@ -29,7 +30,11 @@ function ohmsLaw(v: string, i: string, r: string): CalcResult {
   }
   if (!isNaN(V) && !isNaN(R)) {
     if (R === 0) return err("Resistance cannot be zero when solving for current.");
-    return { value: (V / R).toFixed(3), unit: "A", note: "I = V ÷ R" };
+    try {
+      return { value: idealResistiveCurrent(V, R).toFixed(3), unit: "A", note: "I = V ÷ R" };
+    } catch {
+      return err("Current exceeds the numerical model range.");
+    }
   }
   if (!isNaN(I) && !isNaN(R)) return { value: (I * R).toFixed(3), unit: "V", note: "V = I × R" };
   return null;

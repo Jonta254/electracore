@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import LearningInvitation from "./components/LearningInvitation";
 import { ArrowRight, BookOpen, Cable, Calculator, FileText, GraduationCap, Workflow } from "lucide-react";
 
 /* ─────────────────────────────────────────────────────────────
@@ -418,11 +419,11 @@ export default function HomePage() {
       <main>
       {/* HERO */}
       <section className="hero">
-        <Image className="hero-photo" src="/electracore-lab-multimeter.jpg" alt="Digital multimeter and electronic test leads on a laboratory workbench" fill priority sizes="100vw" />
+        <Image className="hero-photo" src="/electracore-lab-multimeter.jpg" alt="Analog multimeter with test leads stored alongside its case" fill priority sizes="100vw" />
         <div className="hero-overlay" />
         <div className="hero-content">
           <p className="hero-badge">Electrical learning, calculation and circuit tools</p>
-          <h1 className="hero-title">Understand the circuit.<br /><span className="accent">Check the numbers.</span></h1>
+          <h1 className="hero-title">See the circuit.<br /><span className="accent">Feel the idea click.</span></h1>
           <p className="hero-sub">Learn electrical principles, study clear diagrams, work through practical examples, and use calculation tools with visible assumptions and safety context.</p>
           <div className="hero-actions">
             <Link href="/learn" className="btn-primary">{hasProgress ? "Continue learning" : "Start learning"}<ArrowRight size={17} aria-hidden="true" /></Link>
@@ -438,6 +439,8 @@ export default function HomePage() {
           <p className="hero-credit">Laboratory photograph · Aldestyo · CC0 public domain dedication · Wikimedia Commons</p>
         </div>
       </section>
+
+      <LearningInvitation />
 
       <nav className="quick-access" aria-label="Quick access">
         <p><strong>Work from one place.</strong><span>Progress, notes and saved calculations remain on this device.</span></p>

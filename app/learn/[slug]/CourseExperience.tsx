@@ -1,9 +1,12 @@
 "use client";
 import React from "react";
+import dynamic from "next/dynamic";
+import CourseEquipmentCard from "../../components/CourseEquipmentCard";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { loadCourseLearning, recordAssessment, recordExercise, resetCourseLearning, saveLastLesson, saveLessonCompletion } from "../progress";
 import type { EnhancedLesson } from "../enhancedLessons";
+import { hasLessonVisual } from "../visuals/registry";
 import { EnhancedLessonView } from "../EnhancedLessonView";
 import { LessonNotes } from "../LessonNotes";
 import { OPEN_PREVIEW_NOTICE, evaluateLearningAccess } from "../accessPolicy";
@@ -11,6 +14,9 @@ import { isLessonIdForCourse } from "../courseTopology";
 import { calculateAssessmentScore } from "../assessment";
 import type { AssessmentRecord } from "../progress";
 import { canMarkLessonComplete } from "../completionPolicy";
+
+const OhmsLawExperiment = dynamic(() => import("../OhmsLawExperiment"), { ssr: false, loading: () => <p>Loading experiment…</p> });
+const ResistorBandExperiment = dynamic(() => import("../ResistorBandExperiment"), { ssr: false, loading: () => <p>Loading resistor experiment…</p> });
 
 /* ─── Course Database ─── */
 export const COURSES: Record<string, {
@@ -1834,7 +1840,9 @@ export function LessonContent({ lesson, courseColor, courseSlug, moduleTitle, pr
       ) : (
         /* READING LESSON */
         <div className="lesson-reading-body" style={{ padding: "1.25rem" }}>
-          {lessonBody.diagram && (
+          {process.env.NEXT_PUBLIC_INTERACTIVE_LABS === "true" && courseSlug === "electrical-fundamentals" && lesson.id === "l9" ? <OhmsLawExperiment /> : null}
+          {process.env.NEXT_PUBLIC_INTERACTIVE_LABS === "true" && courseSlug === "electrical-fundamentals" && lesson.id === "l8" ? <ResistorBandExperiment /> : null}
+          {lessonBody.diagram && !hasLessonVisual(courseSlug, lesson.id) && (
             <div className="lesson-legacy-diagram" style={{ marginBottom: "1rem", borderRadius: 8, overflow: "hidden", border: "1px solid rgba(255,255,255,0.06)" }}>
               {lessonBody.diagram}
             </div>
@@ -2013,6 +2021,7 @@ export default function CoursePage({ slug }: { slug: string }) {
         </div>
 
         {/* CURRICULUM */}
+        <CourseEquipmentCard slug={slug}/>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "3rem 1.5rem 5rem" }}>
           <div className="curriculum-layout">
             <div className="curriculum-main">
