@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import CourseEquipmentCard from "../../components/CourseEquipmentCard";
 import Link from "next/link";
 import { useState, useEffect } from "react";
-import { loadCourseLearning, recordAssessment, recordExercise, resetCourseLearning, saveLastLesson, saveLessonCompletion } from "../progress";
+import { assertWritableLearningState, loadCourseLearning, recordAssessment, recordExercise, resetCourseLearning, saveLastLesson, saveLessonCompletion } from "../progress";
 import type { EnhancedLesson } from "../enhancedLessons";
 import { hasLessonVisual } from "../visuals/registry";
 import { EnhancedLessonView } from "../EnhancedLessonView";
@@ -1885,6 +1885,7 @@ export default function CoursePage({ slug }: { slug: string }) {
   const [assessmentRecords, setAssessmentRecords] = useState<Record<string, AssessmentRecord>>({});
   const [completedExercises, setCompletedExercises] = useState<Set<string>>(new Set());
   const [activeLesson, setActiveLesson] = useState<string | null>(null);
+  const [storageWarning, setStorageWarning] = useState(false);
 
   useEffect(() => {
     try {
@@ -1897,8 +1898,10 @@ export default function CoursePage({ slug }: { slug: string }) {
         const owner = course?.modules.find((mod) => mod.lessons.some((lesson) => lesson.id === saved.lastLessonId));
         if (owner) setExpanded(prev => new Set(prev).add(owner.id));
       }
+      assertWritableLearningState(localStorage);
+      setStorageWarning(false);
     } catch {
-      // Malformed or unavailable browser storage falls back to empty local state.
+      setStorageWarning(true);
     }
   }, [course, slug]);
 
@@ -1911,18 +1914,15 @@ export default function CoursePage({ slug }: { slug: string }) {
       bestAssessmentScore: assessmentRecords[lesson.id]?.bestScore,
     });
     if (!alreadyComplete && !requirementMet) return;
-    setCompleted(prev => {
-      const next = new Set(prev);
+    const next = new Set(completed);
       if (next.has(lesson.id)) next.delete(lesson.id);
       else next.add(lesson.id);
-      try {
-        const total = course?.modules.reduce((sum, mod) => sum + mod.lessons.length, 0) ?? 0;
-        saveLessonCompletion(localStorage, slug, [...next], total);
-      } catch {
-        // Completion still updates in memory when storage is unavailable.
-      }
-      return next;
-    });
+    setCompleted(next);
+    try {
+      const total = course?.modules.reduce((sum, mod) => sum + mod.lessons.length, 0) ?? 0;
+      saveLessonCompletion(localStorage, slug, [...next], total);
+      setStorageWarning(false);
+    } catch { setStorageWarning(true); }
   };
 
   if (!course) {
@@ -1943,6 +1943,7 @@ export default function CoursePage({ slug }: { slug: string }) {
   return (
     <>
       <main style={{ paddingTop: "64px" }}>
+        {storageWarning && <p className="storage-warning" role="status">Learning progress could not be saved or read safely. Keep studying, but changes may not survive a reload.</p>}
         {/* COURSE HERO */}
         <div className="course-page-hero" style={{ borderBottom: `1px solid rgba(${course.color === "#F0A500" ? "240,165,0" : course.color === "#34D399" ? "52,211,153" : course.color === "#00D4FF" ? "0,212,255" : course.color === "#A855F7" ? "168,85,247" : "255,107,53"},0.2)` }}>
           <div className="course-page-hero-glow" style={{ background: `radial-gradient(ellipse 60% 70% at 0% 50%, ${course.color}22 0%, transparent 60%)` }} />
@@ -2173,8 +2174,15 @@ export default function CoursePage({ slug }: { slug: string }) {
                 {completed.size > 0 && (
                   <button
                     onClick={() => {
-                      setCompleted(new Set());
-                      try { resetCourseLearning(localStorage, slug); } catch {}
+                      if (!window.confirm("Reset this course's saved lessons, assessments and exercises on this device?")) return;
+                      try {
+                        resetCourseLearning(localStorage, slug);
+                        setCompleted(new Set());
+                        setAssessmentRecords({});
+                        setCompletedExercises(new Set());
+                        setActiveLesson(null);
+                        setStorageWarning(false);
+                      } catch { setStorageWarning(true); }
                     }}
                     style={{ width: "100%", marginTop: "1rem", padding: "8px", borderRadius: "8px", border: "1px solid var(--border)", background: "transparent", color: "var(--text-mute)", fontSize: "0.78rem", cursor: "pointer" }}
                   >

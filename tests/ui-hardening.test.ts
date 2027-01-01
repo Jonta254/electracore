@@ -4,6 +4,18 @@ import test from "node:test";
 
 const read = (path: string) => fs.readFileSync(new URL(path, import.meta.url), "utf8");
 
+test("storage recovery notices are presented to calculation and learning users", () => {
+  const calculator = read("../app/calculate/page.tsx");
+  const course = read("../app/learn/[slug]/CourseExperience.tsx");
+  const lesson = read("../app/learn/[slug]/[lessonId]/LessonExperience.tsx");
+  assert.match(calculator, /storageMode !== "ready"/);
+  assert.match(calculator, /localStorage\.getItem\(CALC_HISTORY_KEY\) !== originalStorage\.current/);
+  assert.match(calculator, /role="status"/);
+  assert.match(course, /storageWarning && <p className="storage-warning" role="status"/);
+  assert.match(course, /window\.confirm\(/);
+  assert.match(lesson, /storageWarning && <p className="storage-warning" role="status"/);
+});
+
 test("major routes rely on the shared global header", () => {
   for (const path of ["../app/calculate/page.tsx", "../app/design/page.tsx", "../app/guides/page.tsx"]) {
     assert.doesNotMatch(read(path), /<nav className="nav/);

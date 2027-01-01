@@ -66,6 +66,10 @@ ElectraCore stores saved work on the current device. Existing storage contracts 
 
 Changes to these contracts require a versioned, non-destructive migration.
 
+Calculation history is read without rewriting it automatically. If saved data is malformed, from a newer format, or changed in another tab, the calculator remains usable for the current session without overwriting the saved records. Learning writes likewise stop when their existing versioned data cannot be read safely. Print calculation results before leaving a session that reports a storage warning.
+
+The `/api/live` endpoint reports server reachability independently of browser storage, learning content accuracy or electrical-design suitability. GitHub's Quality workflow runs dependency auditing and the full verification suite before release review.
+
 ## Project structure
 
 ~~~text
