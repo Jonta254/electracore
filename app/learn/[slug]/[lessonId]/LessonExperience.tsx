@@ -23,6 +23,7 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
   const course = COURSES[slug];
   const [learning, setLearning] = useState<CourseLearningState>(EMPTY_LEARNING);
   const [focusMode, setFocusMode] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
 
   const location = useMemo(() => {
     if (!course) return null;
@@ -38,8 +39,9 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
     try {
       setLearning(loadCourseLearning(localStorage, slug));
       saveLastLesson(localStorage, slug, lessonId);
+      setStorageWarning(false);
     } catch {
-      // The reader remains usable when browser storage is unavailable.
+      setStorageWarning(true);
     }
   }, [course, lessonId, location, slug]);
 
@@ -58,21 +60,20 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
   });
 
   const refreshLearning = () => {
-    try { setLearning(loadCourseLearning(localStorage, slug)); } catch {}
+    try { setLearning(loadCourseLearning(localStorage, slug)); } catch { setStorageWarning(true); }
   };
   const goToLesson = (targetId: string) => {
-    try { saveLastLesson(localStorage, slug, targetId); } catch {}
+    try { saveLastLesson(localStorage, slug, targetId); } catch { setStorageWarning(true); }
     router.push(`/learn/${slug}/${targetId}`);
   };
   const toggleComplete = () => {
     if (!isComplete && !requirementMet) return;
-    setLearning(current => {
-      const nextCompleted = new Set(current.completedLessons);
+    const nextCompleted = new Set(learning.completedLessons);
       if (nextCompleted.has(lesson.id)) nextCompleted.delete(lesson.id); else nextCompleted.add(lesson.id);
-      const next = { ...current, completedLessons: [...nextCompleted] };
-      try { saveLessonCompletion(localStorage, slug, next.completedLessons, lessons.length); } catch {}
-      return next;
-    });
+    const next = { ...learning, completedLessons: [...nextCompleted] };
+    setLearning(next);
+    try { saveLessonCompletion(localStorage, slug, next.completedLessons, lessons.length); setStorageWarning(false); }
+    catch { setStorageWarning(true); }
   };
 
   const requirementText = lesson.type === "quiz"
@@ -90,6 +91,7 @@ export default function LessonExperience({ slug, lessonId, enhancedLesson }: {
           <button type="button" className={isComplete ? "is-complete" : ""} disabled={!isComplete && !requirementMet} onClick={toggleComplete}>{isComplete ? "Completed" : "Mark complete"}</button>
         </div>
         {requirementText && !isComplete ? <p className="lesson-completion-requirement">{requirementMet ? "Completion requirement met. You can now mark this lesson complete." : requirementText}</p> : null}
+        {storageWarning && <p className="storage-warning" role="status">Learning progress could not be saved or read safely. You can keep studying, but changes may not survive a reload.</p>}
         <div className="lesson-route-progress" aria-label={`${index + 1} of ${lessons.length} lessons`}><span style={{ width: `${((index + 1) / lessons.length) * 100}%` }} /></div>
       </header>
 

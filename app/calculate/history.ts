@@ -26,23 +26,33 @@ function isEntry(value: unknown): value is CalculationHistoryEntry {
     && typeof item.value === "string"
     && typeof item.unit === "string"
     && (item.note === undefined || typeof item.note === "string")
-    && typeof item.ts === "number" && Number.isFinite(item.ts) && item.ts > 0;
+    && typeof item.ts === "number" && Number.isFinite(item.ts) && item.ts > 0 && item.ts <= 8.64e15;
 }
 
-export function parseCalculationHistory(raw: string | null): CalculationHistoryEntry[] {
-  if (!raw) return [];
+export function inspectCalculationHistory(raw: string | null): { entries: CalculationHistoryEntry[]; canWrite: boolean } {
+  if (raw === null) return { entries: [], canWrite: true };
   try {
     const parsed: unknown = JSON.parse(raw);
     const candidates = Array.isArray(parsed)
       ? parsed
       : parsed && typeof parsed === "object" && (parsed as { version?: unknown }).version === 2
         ? (parsed as { entries?: unknown }).entries
-        : [];
-    if (!Array.isArray(candidates)) return [];
-    return candidates.filter(isEntry).slice(0, MAX_CALC_HISTORY);
+        : null;
+    if (!Array.isArray(candidates)) return { entries: [], canWrite: false };
+    const seen = new Set<string>();
+    const valid = candidates.filter((entry): entry is CalculationHistoryEntry => {
+      if (!isEntry(entry) || seen.has(entry.id)) return false;
+      seen.add(entry.id);
+      return true;
+    });
+    return { entries: valid.slice(0, MAX_CALC_HISTORY), canWrite: valid.length === candidates.length && valid.length <= MAX_CALC_HISTORY };
   } catch {
-    return [];
+    return { entries: [], canWrite: false };
   }
+}
+
+export function parseCalculationHistory(raw: string | null): CalculationHistoryEntry[] {
+  return inspectCalculationHistory(raw).entries;
 }
 
 export function serializeCalculationHistory(entries: CalculationHistoryEntry[]): string {

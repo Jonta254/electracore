@@ -1,7 +1,7 @@
 ﻿import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  LEARNING_STATE_KEY, loadCourseLearning, loadLearningState, recordAssessment,
+  LEARNING_STATE_KEY, LearningStorageRecoveryError, loadCourseLearning, loadLearningState, recordAssessment,
   recordExercise, resetCourseLearning, saveLastLesson, saveLessonCompletion,
 } from "../app/learn/progress.ts";
 
@@ -42,10 +42,15 @@ test("stores position, best assessment score, attempts, and exercises", () => {
   assert.deepEqual(course.completedExercises, ["l6"]);
 });
 
-test("recovers from malformed state and only resets the requested course", () => {
+test("preserves malformed or newer learning storage and only resets the requested valid course", () => {
   const storage = new MemoryStorage();
-  storage.setItem(LEARNING_STATE_KEY, "{bad json");
-  assert.deepEqual(loadLearningState(storage), { version: 2, courses: {} });
+  for (const raw of ["{bad json", '{"version":3,"courses":{}}', '{"version":2,"courses":{"one":{"assessments":null}}}']) {
+    storage.setItem(LEARNING_STATE_KEY, raw);
+    assert.throws(() => saveLastLesson(storage, "one", "l1"), LearningStorageRecoveryError);
+    assert.throws(() => resetCourseLearning(storage, "one"), LearningStorageRecoveryError);
+    assert.equal(storage.getItem(LEARNING_STATE_KEY), raw);
+  }
+  storage.removeItem(LEARNING_STATE_KEY);
   saveLessonCompletion(storage, "one", ["l1"], 1);
   saveLessonCompletion(storage, "two", ["l1"], 1);
   resetCourseLearning(storage, "one");
@@ -68,6 +73,9 @@ test("drops malformed assessment records without damaging valid progress", () =>
   const course = loadLearningState(storage).courses.course;
   assert.deepEqual(Object.keys(course.assessments), ["valid"]);
   assert.deepEqual(course.completedLessons, ["l1"]);
+  const original = storage.getItem(LEARNING_STATE_KEY);
+  assert.throws(() => recordExercise(storage, "course", "l2"), LearningStorageRecoveryError);
+  assert.equal(storage.getItem(LEARNING_STATE_KEY), original);
 });
 
 test("rejects invalid assessment scores and caps legacy progress", () => {
@@ -77,4 +85,13 @@ test("rejects invalid assessment scores and caps legacy progress", () => {
   }
   saveLessonCompletion(storage, "course", ["l1", "l2", "l3"], 2);
   assert.equal(JSON.parse(storage.getItem("ec-progress") ?? "{}").course, 100);
+});
+
+test("preserves malformed legacy progress instead of rewriting other courses", () => {
+  const storage = new MemoryStorage();
+  storage.setItem("ec-progress", "{broken");
+  assert.throws(() => saveLessonCompletion(storage, "course", ["l1"], 2), LearningStorageRecoveryError);
+  assert.equal(storage.getItem(LEARNING_STATE_KEY), null);
+  assert.equal(storage.getItem("ec-progress"), "{broken");
+  assert.throws(() => resetCourseLearning(storage, "course"), LearningStorageRecoveryError);
 });

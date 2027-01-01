@@ -451,6 +451,11 @@ html, body { max-width: 100%; overflow-x: clip; }
 }
 .route-state h1 { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; }
 .route-state p:not(.section-label) { color: var(--text-dim); max-width: 58ch; }
+.route-state-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; max-width: 100%; }
+.route-state-actions > a, .route-state-actions > button { min-height: 44px; display: inline-flex; align-items: center; }
+.route-state-actions > a:not(.btn-primary) { color: var(--core); text-decoration: underline; text-underline-offset: .22em; }
+.route-state-actions > :focus-visible { outline: 2px solid var(--core); outline-offset: 4px; }
+.storage-warning { max-width: 1100px; margin: 1rem auto; padding: .8rem 1rem; border: 1px solid var(--core); border-radius: .6rem; color: var(--text); line-height: 1.6; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

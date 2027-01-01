@@ -1,9 +1,9 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { idealResistiveCurrent } from "../learn/simulations/idealDc";
 import Link from "next/link";
 import { Activity, Cable as CableIcon, CircuitBoard, Gauge, Lightbulb, Network, Sigma, Zap, type LucideIcon } from "lucide-react";
-import { CALC_HISTORY_KEY, LEGACY_CALC_HISTORY_KEY, MAX_CALC_HISTORY, parseCalculationHistory, serializeCalculationHistory, type CalculationHistoryEntry } from "./history";
+import { CALC_HISTORY_KEY, LEGACY_CALC_HISTORY_KEY, MAX_CALC_HISTORY, inspectCalculationHistory, serializeCalculationHistory, type CalculationHistoryEntry } from "./history";
 
 type CalcResult = { value: string; unit: string; note?: string; error?: boolean } | null;
 
@@ -350,7 +350,7 @@ function CalcBlock({ calc, onSave }: { calc: CalcDef; onSave: (e: Omit<HistEntry
 }
 
 /* ── History panel ──────────────────────────────────── */
-function HistoryPanel({ history, onRemove, onClear, onExport }: { history: HistEntry[]; onRemove: (id: string) => void; onClear: () => void; onExport: () => void }) {
+function HistoryPanel({ history, persistent, onRemove, onClear, onExport }: { history: HistEntry[]; persistent: boolean; onRemove: (id: string) => void; onClear: () => void; onExport: () => void }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const copyEntry = async (e: HistEntry) => {
@@ -366,7 +366,7 @@ function HistoryPanel({ history, onRemove, onClear, onExport }: { history: HistE
       <div className="hist-head">
         <div>
           <div className="hist-title">Saved calculations</div>
-          <div className="hist-sub">{history.length === 0 ? "Stored on this device" : `${history.length} saved · this device only`}</div>
+          <div className="hist-sub">{persistent ? (history.length === 0 ? "Stored on this device" : `${history.length} saved · this device only`) : "Session view · changes not saved"}</div>
         </div>
         {history.length > 0 && (
           <div className="hist-head-actions">
@@ -414,27 +414,39 @@ export default function CalculatePage() {
   const [activeId, setActiveId] = useState<string | null>("ohms");
   const [history, setHistory] = useState<HistEntry[]>([]);
   const [mounted, setMounted] = useState(false);
+  const [storageMode, setStorageMode] = useState<"loading" | "ready" | "recovery" | "unavailable">("loading");
+  const originalStorage = useRef<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
     try {
       const current = localStorage.getItem(CALC_HISTORY_KEY);
-      const legacy = current ? null : localStorage.getItem(LEGACY_CALC_HISTORY_KEY);
-      setHistory(parseCalculationHistory(current ?? legacy));
-    } catch { /* corrupt or unavailable storage: start empty */ }
+      originalStorage.current = current;
+      const legacy = current === null ? localStorage.getItem(LEGACY_CALC_HISTORY_KEY) : null;
+      const inspected = inspectCalculationHistory(current ?? legacy);
+      setHistory(inspected.entries);
+      setStorageMode(inspected.canWrite ? "ready" : "recovery");
+    } catch { setStorageMode("unavailable"); }
   }, []);
 
-  useEffect(() => {
-    if (!mounted) return;
+  const updateHistory = (next: HistEntry[]) => {
+    setHistory(next);
+    if (storageMode !== "ready") return;
     try {
-      localStorage.setItem(CALC_HISTORY_KEY, serializeCalculationHistory(history));
-    } catch { /* storage full or blocked: keep in memory */ }
-  }, [history, mounted]);
+      if (localStorage.getItem(CALC_HISTORY_KEY) !== originalStorage.current) {
+        setStorageMode("recovery");
+        return;
+      }
+      const encoded = serializeCalculationHistory(next);
+      localStorage.setItem(CALC_HISTORY_KEY, encoded);
+      originalStorage.current = encoded;
+    } catch { setStorageMode("unavailable"); }
+  };
 
   const addEntry = (e: Omit<HistEntry, "id" | "ts">) =>
-    setHistory((prev) => [{ ...e, id: newId(), ts: Date.now() }, ...prev].slice(0, MAX_CALC_HISTORY));
-  const removeEntry = (id: string) => setHistory((prev) => prev.filter((e) => e.id !== id));
-  const clearAll = () => setHistory([]);
+    updateHistory([{ ...e, id: newId(), ts: Date.now() }, ...history].slice(0, MAX_CALC_HISTORY));
+  const removeEntry = (id: string) => updateHistory(history.filter((e) => e.id !== id));
+  const clearAll = () => updateHistory([]);
 
   const shown = activeId ? CALCS.filter((c) => c.id === activeId) : CALCS;
 
@@ -485,6 +497,11 @@ export default function CalculatePage() {
             The calculations you run every day, with the formula shown and results you can save. Every answer is voltage-drop or first-principles
             math: always verify against the wiring regulations for your installation before you rely on it.
           </p>
+          {storageMode === "recovery" || storageMode === "unavailable" ? (
+            <p className="section-sub" role="status">
+              {storageMode === "recovery" ? "Saved history could not be read safely or changed in another tab. Existing records have not been overwritten." : "Browser storage is unavailable. Changes may not survive a reload."} You can continue calculating and print your current session before leaving.
+            </p>
+          ) : null}
 
           <Link href="/design" className="calc-designer-banner">
             <div className="calc-designer-icon" aria-hidden><CircuitBoard size={34} strokeWidth={1.5} /></div>
@@ -515,7 +532,7 @@ export default function CalculatePage() {
             {shown.map((calc) => <CalcBlock key={calc.id} calc={calc} onSave={addEntry} />)}
           </div>
           <div className="calc-side">
-            {mounted && <HistoryPanel history={history} onRemove={removeEntry} onClear={clearAll} onExport={exportReport} />}
+            {mounted && <HistoryPanel history={history} persistent={storageMode === "ready"} onRemove={removeEntry} onClear={clearAll} onExport={exportReport} />}
           </div>
         </div>
       </main>
